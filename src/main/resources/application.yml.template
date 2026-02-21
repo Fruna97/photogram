@@ -1,0 +1,63 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    encoding:
+      charset: utf-8
+      enabled: true
+    
+spring:
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+      
+  datasource:
+    driver-class-name: 드라이버 (예: org.mariadb.jdbc.Driver)
+    url: DB 호스트 주소 (예: jdbc:mariadb://localhost:3306/photogram?serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true&useSSL=false)
+    username: username
+    password: password
+    
+  jpa:
+    # OSIV : 영속성 컨텍스트를 뷰까지 열어둠
+    # true : LAZY 로딩 가능, false : LAZY 로딩 불가능
+    open-in-view: true
+    hibernate:
+      # create : 엔티티로 등록된 클래스와 매핑되는 테이블을 자동 생성, 기존에 해당 테이블이 존재하면 삭제(drop)하고 재생성
+      # create-drop : 위와 같지만 애플리케이션이 종료될 때 테이블을 삭제
+      # update : 엔티티로 등록된 클래스와 매핑되는 테이블을 자동 생성, 기존에 해당 테이블이 존재하면 변경된 컬럼만 추가함, 기존의 컬럼은 삭제되지 않음
+      # validate : 생성, 수정은 하지않음, 엔티티 클래스와 테이블이 정상적으로 매핑되는지만 검사, 테이블이 존재하지 않거나 테이블에 맞는 엔티티 클래스가 없으면 예외를 발생시키면서 애플리케이션을 종료
+      # none : 위의 4가지 경우를 제외한 모든 경우 (아무 일도 일어나지 않음, 실제 출시를 할 때 이걸로 바꿈)
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: true
+      
+  servlet:
+    multipart:
+      # true : 파일을 받겠다!
+      # false : 안받겠다!
+      enabled: true
+      # 파일 받는 최대 크기
+      max-file-size: 2MB
+
+  security:
+    user:
+      name: test
+      password: 1234   
+
+    oauth2:
+      client:
+        registration:
+          facebook:
+            client-id: 페이스북 앱 ID
+            client-secret: 페이스북 앱 시크릿
+            # 어떤 데이터를 받을지에 대한 범위
+            # oauth를 제공하는 회사마다 다름, 제공하는 샘플을 보고 적자!
+            scope:
+            - public_profile
+            - email
+
+
+file:
+ path: 파일을 저장할 경로 (예: /home/spring)

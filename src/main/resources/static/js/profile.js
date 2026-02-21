@@ -11,39 +11,107 @@
  */
 
 // (1) 유저 프로파일 페이지 구독하기, 구독취소
-function toggleSubscribe(obj) {
+// obj : 이벤트 정보
+function toggleSubscribe(toUserId, obj) {
+
 	if ($(obj).text() === "구독취소") {
-		$(obj).text("구독하기");
-		$(obj).toggleClass("blue");
+
+		$.ajax({
+			type:"delete",
+			url:"/api/subscribe/" + toUserId,
+			dataType:"json"
+		}).done(res => {
+			$(obj).text("구독하기");
+			// toggleClass : css의 클래스이름을 넣었다 뺐다함
+			$(obj).toggleClass("blue");
+		}).fail(error => {
+			console.log("구독취소실패", error);
+		});
+
 	} else {
-		$(obj).text("구독취소");
-		$(obj).toggleClass("blue");
+
+		$.ajax({
+			type:"post",
+			url:"/api/subscribe/" + toUserId,
+			dataType:"json"
+		}).done(res => {
+			$(obj).text("구독취소");
+			$(obj).toggleClass("blue");
+		}).fail(error => {
+			console.log("구독하기실패", error);
+		});
 	}
+	
 }
 
 // (2) 구독자 정보  모달 보기
-function subscribeInfoModalOpen() {
+function subscribeInfoModalOpen(pageUserId) {
 	$(".modal-subscribe").css("display", "flex");
+
+	$.ajax({
+		url:`/api/user/${pageUserId}/subscribe`,
+		dataType:"json"
+	}).done(res => {
+		console.log(res.data);
+
+		res.data.forEach((u) => {
+			let item = getSubscribeModalItem(u);
+			// profile.jsp의 div의 id임
+			$("#subscribeModalList").append(item);
+		});
+	}).fail(error => {
+		console.log("구독정보 불러오기 오류", error);
+	});
 }
 
-function getSubscribeModalItem() {
+function getSubscribeModalItem(u) {
+	let item=`<div class="subscribe__item" id="subscribeModalItem-${u.id}">
+	<div class="subscribe__img">
+		<img src="/upload/${u.profileImageUrl}" onerror="this.src='/images/person.jpeg'"/>
+	</div>
+	<div class="subscribe__text">
+		<h2>${u.username}</h2>
+	</div>
+	<div class="subscribe__btn">
+	`
+	if (!u.equalUserState) { // 이 페이지가 로그인한 유저의 페이지가 아닐 때
+		if	(u.subscribeState) { // 로그인 한 유저가 해당 유저를 구독한 상태일 때
+			item += `<button class="cta blue" onclick="toggleSubscribe(${u.id}, this)">구독취소</button>`
+		} else { // 구독하지 않은 상태일 때
+			item += `<button class="cta" onclick="toggleSubscribe(${u.id}, this)">구독하기</button>`
+		}
+	}
+	item += `
+	</div>
+</div>`;
 
+	return item;
 }
 
 
 // (3) 구독자 정보 모달에서 구독하기, 구독취소
-function toggleSubscribeModal(obj) {
-	if ($(obj).text() === "구독취소") {
-		$(obj).text("구독하기");
-		$(obj).toggleClass("blue");
-	} else {
-		$(obj).text("구독취소");
-		$(obj).toggleClass("blue");
-	}
-}
+// (1) 과 로직이 같음 (삭제)
+// function toggleSubscribeModal(obj) {
+// 	if ($(obj).text() === "구독취소") {
+// 		$(obj).text("구독하기");
+// 		$(obj).toggleClass("blue");
+// 	} else {
+// 		$(obj).text("구독취소");
+// 		$(obj).toggleClass("blue");
+// 	}
+// }제
 
-// (4) 유저 프로파일 사진 변경 (완)
-function profileImageUpload() {
+// (3) 유저 프로파일 사진 변경 (완)
+function profileImageUpload(pageUserId, principalId) {
+
+	// console.log("pageUserId", pageUserId);
+	// console.log("principalId", principalId);
+
+	if (pageUserId != principalId) {
+		alert("프로필 사진을 수정할 수 없는 유저입니다.");
+		return;
+	}
+
 	$("#userProfileImageInput").click();
 
 	$("#userProfileImageInput").on("change", (e) => {
@@ -54,17 +122,44 @@ function profileImageUpload() {
 			return;
 		}
 
-		// 사진 전송 성공시 이미지 변경
-		let reader = new FileReader();
-		reader.onload = (e) => {
-			$("#userProfileImage").attr("src", e.target.result);
-		}
-		reader.readAsDataURL(f); // 이 코드 실행시 reader.onload 실행됨.
+		// 서버에 이미지를 전송
+		let profileImageForm = $("#userProfileImageForm")[0];
+		console.log(profileImageForm);
+
+		// FormData 객체를 이용하려면 form 태그의 필드와 그 값을 나타내는 일련의 key/value 쌍을 담을 수 있음
+		// 폼 태그의 글자 데이터 (key-value) 전송 : $("#폼id").serialize()
+		// 파일 (사진) 전송 : FormData()
+		let formData = new FormData(profileImageForm);
+		$.ajax({
+			type:"put", 
+			url:`/api/user/${principalId}/profileImageUrl`,
+			data: formData,
+			// 필수 : x-www-form-urlencoded로 파싱되는 것을 방지
+			contentType: false,
+			// 필수 : contentType을 false로 주면 QueryString으로 자동 설정됨, 해제
+			processData: false,
+			// enctype을 파일 input이 있는 폼 태그 안에 설정해주면 안해도 됨
+			enctype: "multipart/form-data",
+			dataType: "json"
+		}).done(res => {
+			// 사진 전송 성공시 이미지 변경
+			let reader = new FileReader();
+			reader.onload = (e) => {
+				$("#userProfileImage").attr("src", e.target.result);
+			}
+			reader.readAsDataURL(f); // 이 코드 실행시 reader.onload 실행됨.
+		}).fail(error => {
+			console.log("프로필 사진 전송 실패", error);
+		});
+
+
+
+
 	});
 }
 
 
-// (5) 사용자 정보 메뉴 열기 닫기
+// (4) 사용자 정보 메뉴 열기 닫기
 function popup(obj) {
 	$(obj).css("display", "flex");
 }
@@ -74,17 +169,17 @@ function closePopup(obj) {
 }
 
 
-// (6) 사용자 정보(회원정보, 로그아웃, 닫기) 모달
+// (5) 사용자 정보(회원정보, 로그아웃, 닫기) 모달
 function modalInfo() {
 	$(".modal-info").css("display", "none");
 }
 
-// (7) 사용자 프로파일 이미지 메뉴(사진업로드, 취소) 모달
+// (6) 사용자 프로파일 이미지 메뉴(사진업로드, 취소) 모달
 function modalImage() {
 	$(".modal-image").css("display", "none");
 }
 
-// (8) 구독자 정보 모달 닫기
+// (7) 구독자 정보 모달 닫기
 function modalClose() {
 	$(".modal-subscribe").css("display", "none");
 	location.reload();

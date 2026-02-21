@@ -24,7 +24,8 @@
                         <h1><img src="/images/logo.jpg" alt=""></h1>
                         
                         <!--로그인 인풋-->
-                        <form class="login__input" >
+                        <%-- method를 POST로 건 이유? 로그인 정보를 GET 방식처럼 URL에 담으면 안되니까 로그인에 한해서는 POST를 사용--%>
+                        <form class="login__input" action="/auth/signin" method="POST">
                             <input type="text" name="username" placeholder="유저네임" required="required" />
                             <input type="password" name="password" placeholder="비밀번호" required="required" />
                             <button>로그인</button>
@@ -41,7 +42,8 @@
                         
                         <!-- Oauth 소셜로그인 -->
                         <div class="login__facebook">
-                            <button>
+                            <!-- https://spring.io/guides/tutorials/spring-boot-oauth2 참고 -->
+                            <button onClick="javascript:location.href='/oauth2/authorization/facebook'">
                                 <i class="fab fa-facebook-square"></i>
                                 <span>Facebook으로 로그인</span>
                             </button>

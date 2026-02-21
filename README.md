@@ -1,98 +1,22 @@
-# 포토그램 - 인스타그램 클론 코딩
+## 포토그램 - 인스타그램 클론 코딩
+- 이 프로젝트는 최주호 강사님의 "스프링부트 SNS 포토그램 프로젝트" 강의를 기반으로 진행되었습니다.
+- 학습 목적으로 진행한 프로젝트이며, [리포지토리]를 참고바랍니다.
 
-### STS 툴 버그가 발견되면 다른 버전으로 다운 받는 법
-- https://github.com/spring-projects/sts4/wiki/Previous-Versions
 
-### STS 툴에 세팅하기 - 플러그인 설정 (JSP, Javascript)
-- https://blog.naver.com/getinthere/222322821611
+## 사용기술
 
-### 의존성
-
-- Sring Boot DevTools
-- Lombok
+### 백엔드
+- Java / Spring Boot
 - Spring Data JPA
-- MariaDB Driver
+  - 페이징
 - Spring Security
-- Spring Web
-- oauth2-client
+  - 폼 로그인, 세션 기반 인증
+  - Facebook Oauth 소셜 로그인
+- AOP 기반 Validation 공통 예외 처리
 
-```xml
-<!-- 시큐리티 태그 라이브러리 -->
-<dependency>
-	<groupId>org.springframework.security</groupId>
-	<artifactId>spring-security-taglibs</artifactId>
-</dependency>
+### 환경
+- MariaDB
+- Java 21
 
-<!-- JSP 템플릿 엔진 -->
-<dependency>
-	<groupId>org.apache.tomcat</groupId>
-	<artifactId>tomcat-jasper</artifactId>
-	<version>9.0.43</version>
-</dependency>
 
-<!-- JSTL -->
-<dependency>
-	<groupId>javax.servlet</groupId>
-	<artifactId>jstl</artifactId>
-</dependency>
-```
-
-### 데이터베이스
-
-```sql
-create user 'cos'@'%' identified by 'cos1234';
-GRANT ALL PRIVILEGES ON *.* TO 'cos'@'%';
-create database photogram;
-```
-
-### yml 설정
-
-```yml
-server:
-  port: 8080
-  servlet:
-    context-path: /
-    encoding:
-      charset: utf-8
-      enabled: true
-    
-spring:
-  mvc:
-    view:
-      prefix: /WEB-INF/views/
-      suffix: .jsp
-      
-  datasource:
-    driver-class-name: org.mariadb.jdbc.Driver
-    url: jdbc:mariadb://localhost:3306/photogram?serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true&useSSL=false
-    username: cos
-    password: cos1234
-    
-  jpa:
-    open-in-view: true
-    hibernate:
-      ddl-auto: update
-      naming:
-        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-    show-sql: true
-      
-  servlet:
-    multipart:
-      enabled: true
-      max-file-size: 2MB
-
-  security:
-    user:
-      name: test
-      password: 1234   
-
-#file:
-#  path: C:/src/springbootwork-sts/upload/
-```
-
-### 태그라이브러리
-
-```jsp
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags"%>
-```
+[리포지토리]: https://github.com/codingspecialist/EaszUp-Springboot-Photogram-Start
